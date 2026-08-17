@@ -1,0 +1,58 @@
+version: "3.9"
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///./data/meeting_rooms.db}
+      - JWT_SECRET=${JWT_SECRET:-change-me}
+      - TEAMS_WEBHOOK_URL=${TEAMS_WEBHOOK_URL:-}
+      - ENABLE_AUTO_TEAMS_MEETING=${ENABLE_AUTO_TEAMS_MEETING:-false}
+      - CORS_ORIGINS=http://localhost:3000
+    volumes:
+      - ./backend/data:/app/data  # persist SQLite DB
+    command: sh -c "python seed.py && uvicorn main:app --host 0.0.0.0 --port 8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  mcp:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8002:8002"
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///./data/meeting_rooms.db}
+      - JWT_SECRET=${JWT_SECRET:-change-me}
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=8002
+      - MCP_PUBLIC_URL=${MCP_PUBLIC_URL:-http://localhost:8002}
+    volumes:
+      - ./backend/data:/app/data
+    command: uvicorn mcp_http_server:app --host 0.0.0.0 --port 8002
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/.well-known/oauth-authorization-server"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy

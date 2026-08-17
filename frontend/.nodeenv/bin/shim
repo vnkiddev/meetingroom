@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+export NODE_PATH='/Users/Shared/hue-claude-tcbs/meeting-room-booking/frontend/.nodeenv/lib/node_modules'
+export NPM_CONFIG_PREFIX='/Users/Shared/hue-claude-tcbs/meeting-room-booking/frontend/.nodeenv'
+export npm_config_prefix='/Users/Shared/hue-claude-tcbs/meeting-room-booking/frontend/.nodeenv'
+exec '/Users/Shared/hue-claude-tcbs/meeting-room-booking/frontend/.nodeenv/bin/node' "$@"

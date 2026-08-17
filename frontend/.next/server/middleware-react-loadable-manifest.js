@@ -1,0 +1,1 @@
+self.__REACT_LOADABLE_MANIFEST="{\"app/calendar/page.tsx -> @/components/FullCalendarWrapper\":{\"id\":\"app/calendar/page.tsx -> @/components/FullCalendarWrapper\",\"files\":[\"static/chunks/_app-pages-browser_src_components_FullCalendarWrapper_tsx.js\"]}}"
